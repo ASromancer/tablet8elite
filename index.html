@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tư Vấn Chọn Tablet Snapdragon Hàng Đầu</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Be Vietnam Pro', sans-serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .active-profile {
+            background-color: #A0937D !important;
+            color: #F8F4E3 !important;
+            border-color: #A0937D !important;
+        }
+        .active-tab {
+            border-color: #B08968;
+            color: #B08968;
+            background-color: #F8F4E3;
+        }
+    </style>
+</head>
+<body class="bg-[#F8F4E3] text-[#434242]">
+    <!-- Chosen Palette: Calm Harmony -->
+    <!-- Application Structure Plan: The application is designed around a user-centric, interactive dashboard model rather than a linear report. The core idea is to guide the user to the best choice based on their needs first, then provide tools for deeper exploration.
+    1.  Hero Section: Grabs attention and sets the purpose.
+    2.  User Profile Selector: This is the primary interaction. Instead of reading conclusions at the end, users start by identifying their persona (Gamer, Productivity, etc.). Clicking a profile instantly shows the tailored recommendation and rationale, making the information immediately relevant. This task-oriented approach is more engaging and efficient.
+    3.  Detailed Comparison Section: For users who want to go deeper, this section provides interactive charts (Radar and Bar charts). It allows direct, visual comparison of multiple devices on multiple metrics, empowering users to make their own informed decisions beyond the initial recommendations.
+    4.  Tablet Overview: A gallery of all devices serves as a quick reference and entry point to detailed specs, presented in clean, expandable cards to avoid clutter.
+    This structure transforms a static document into a dynamic decision-making tool, prioritizing user flow and interactive discovery over passive reading. -->
+    <!-- Visualization & Content Choices:
+    -   Report Info: Final recommendations for different user types. -> Goal: Inform/Guide. -> Viz/Method: Interactive Profile Buttons. -> Interaction: On click, highlights the recommended tablet card and displays a dynamic text block with the reasoning. -> Justification: Provides immediate, personalized answers, which is the primary goal for most users. -> Library: Vanilla JS.
+    -   Report Info: Multi-spec comparison across all tablets (Performance, Display, Battery, Cooling, Price). -> Goal: Compare. -> Viz/Method: Radar Chart. -> Interaction: Users can select/deselect tablets to compare on the chart. -> Justification: A radar chart is ideal for visualizing multi-dimensional trade-offs between products, showing which tablet is more "balanced" or excels in specific areas. -> Library: Chart.js.
+    -   Report Info: Specific quantitative data (Pin, Sạc, Giá). -> Goal: Compare. -> Viz/Method: Bar Charts. -> Interaction: Charts update based on selected tablets. -> Justification: Bar charts are the clearest way to compare single-metric values directly. -> Library: Chart.js.
+    -   Report Info: Full spec table. -> Goal: Organize/Inform. -> Viz/Method: Expandable Cards. -> Interaction: Click to reveal full details for a specific tablet. -> Justification: Hides complex information by default, preventing information overload while keeping details easily accessible. -> Library: Vanilla JS.
+    -   Report Info: Chipset explanations. -> Goal: Inform. -> Viz/Method: Tabbed content area. -> Interaction: Click tabs to switch between chipset descriptions. -> Justification: Organizes related but distinct pieces of information cleanly. -> Library: Vanilla JS.
+    All choices are made to enhance interactivity and clarity, using Canvas-based Chart.js and structured HTML/CSS, adhering to the NO SVG/Mermaid constraint. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+        
+        <header class="text-center py-12 md:py-20">
+            <h1 class="text-4xl md:text-6xl font-bold text-[#675D50]">Công Cụ Tư Vấn Chọn Tablet</h1>
+            <p class="mt-4 text-lg md:text-xl text-[#7D8F69]">Phân tích và so sánh các tablet Android hiệu năng cao hàng đầu để tìm ra lựa chọn hoàn hảo cho bạn.</p>
+        </header>
+
+        <main>
+            <section id="profiles" class="py-12 bg-[#EAE0C8] rounded-2xl shadow-lg">
+                <div class="max-w-4xl mx-auto text-center">
+                    <h2 class="text-3xl font-bold text-[#675D50]">1. Bắt đầu bằng cách chọn nhu cầu của bạn</h2>
+                    <p class="mt-2 text-[#434242]">Chúng tôi sẽ đề xuất chiếc tablet có tỷ lệ Hiệu năng / Giá (P/P) tốt nhất dựa trên mục đích sử dụng chính của bạn.</p>
+                    <div id="profile-buttons" class="grid grid-cols-2 lg:grid-cols-4 gap-4 mt-8 px-4">
+                    </div>
+                    <div id="recommendation-box" class="mt-8 px-4 text-left bg-[#F8F4E3] p-6 rounded-lg shadow-inner min-h-[150px] transition-all duration-300">
+                        <h3 id="recommendation-title" class="text-xl font-semibold text-[#B08968]"></h3>
+                        <p id="recommendation-text" class="mt-2 text-[#434242]"></p>
+                    </div>
+                </div>
+            </section>
+
+            <section id="overview" class="py-16">
+                <h2 class="text-3xl font-bold text-center text-[#675D50]">2. Khám phá các ứng cử viên</h2>
+                <p class="mt-2 text-center text-[#434242]">Đây là những mẫu tablet mạnh mẽ nhất được đưa vào phân tích của chúng tôi. Các mẫu được đề xuất sẽ được làm nổi bật.</p>
+                <div id="tablet-cards-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mt-10">
+                </div>
+            </section>
+
+            <section id="comparison" class="py-12 bg-[#EAE0C8] rounded-2xl shadow-lg">
+                <div class="max-w-7xl mx-auto px-4">
+                    <h2 class="text-3xl font-bold text-center text-[#675D50]">3. Tự mình so sánh chi tiết</h2>
+                    <p class="mt-2 text-center text-[#434242]">Chọn các tablet bạn muốn so sánh và xem sự khác biệt qua các biểu đồ trực quan.</p>
+                    <div id="tablet-selection-checklist" class="flex flex-wrap justify-center gap-4 mt-8">
+                    </div>
+                    
+                    <div class="mt-10 grid grid-cols-1 lg:grid-cols-2 gap-8">
+                        <div class="bg-[#F8F4E3] p-6 rounded-lg shadow-md">
+                            <h3 class="text-xl font-semibold text-center mb-4 text-[#B08968]">So sánh tổng quan (Điểm chuẩn hóa)</h3>
+                            <div class="chart-container">
+                                <canvas id="radarChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="bg-[#F8F4E3] p-6 rounded-lg shadow-md">
+                            <h3 class="text-xl font-semibold text-center mb-4 text-[#B08968]">So sánh giá (Triệu VND)</h3>
+                            <div class="chart-container">
+                                <canvas id="priceChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="bg-[#F8F4E3] p-6 rounded-lg shadow-md">
+                             <h3 class="text-xl font-semibold text-center mb-4 text-[#B08968]">So sánh dung lượng pin (mAh)</h3>
+                            <div class="chart-container">
+                                <canvas id="batteryChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="bg-[#F8F4E3] p-6 rounded-lg shadow-md">
+                            <h3 class="text-xl font-semibold text-center mb-4 text-[#B08968]">So sánh tốc độ sạc (W)</h3>
+                            <div class="chart-container">
+                                <canvas id="chargingChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section id="chipsets" class="py-16">
+                <h2 class="text-3xl font-bold text-center text-[#675D50]">Tìm hiểu thêm về Chipset</h2>
+                <p class="mt-2 text-center text-[#434242]">Sức mạnh của những chiếc tablet này đến từ đâu? Hãy cùng tìm hiểu về các con chip đầu bảng của Qualcomm.</p>
+                <div class="max-w-4xl mx-auto mt-8">
+                    <div class="border-b border-gray-400">
+                        <nav id="chipset-tabs" class="-mb-px flex space-x-6" aria-label="Tabs">
+                        </nav>
+                    </div>
+                    <div id="chipset-content" class="mt-6">
+                    </div>
+                </div>
+            </section>
+
+        </main>
+
+        <footer class="text-center py-10 border-t border-[#D3C5AA] mt-12">
+            <p class="text-[#675D50]">Ứng dụng được tạo dựa trên báo cáo phân tích chuyên sâu.</p>
+            <p class="text-sm text-[#A0937D]">Mọi dữ liệu chỉ mang tính tham khảo tại thời điểm phân tích.</p>
+        </footer>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const tabletData = [
+                {
+                    id: 'oneplus-pad-2-pro',
+                    name: 'OnePlus Pad 2 Pro',
+                    chipset: 'Snapdragon 8 Elite',
+                    price: [11.5, 14.4],
+                    screen: '13.2" LCD 3.4K 144Hz',
+                    ram: '16GB',
+                    storage: '512GB',
+                    battery: 12140,
+                    charging: 67,
+                    cooling: 'Fanless',
+                    cooling_score: 2,
+                    performance_score: 9.5,
+                    display_score: 9,
+                    battery_score: 10,
+                    price_score: 7,
+                    details: 'Màn hình 13.2" LCD 3.4K (3392x2400) 144Hz, 900 nits. RAM 16GB LPDDR5X, Bộ nhớ 512GB UFS 4.0. Pin 12140mAh, Sạc 67W. Âm thanh 8 loa. Tản nhiệt không quạt.'
+                },
+                {
+                    id: 'redmagic-astra',
+                    name: 'REDMAGIC Astra',
+                    chipset: 'Snapdragon 8 Elite',
+                    price: [13, 22.2],
+                    screen: '9.06" OLED 2.4K 165Hz',
+                    ram: '24GB',
+                    storage: '1TB',
+                    battery: 8200,
+                    charging: 80,
+                    cooling: 'ICE-X 13 lớp (Quạt)',
+                    cooling_score: 10,
+                    performance_score: 10,
+                    display_score: 10,
+                    battery_score: 7,
+                    price_score: 5,
+                    details: 'Màn hình 9.06" OLED 2.4K (2400x1504) 165Hz, 1600 nits. RAM lên tới 24GB LPDDR5T, Bộ nhớ 1TB UFS 4.1 Pro. Pin 8200mAh, Sạc 80W. Tản nhiệt ICE-X 13 lớp với quạt 20k RPM, bypass charging.'
+                },
+                {
+                    id: 'oppo-pad-4-pro',
+                    name: 'Oppo Pad 4 Pro',
+                    chipset: 'Snapdragon 8 Elite',
+                    price: [11.7, 11.7],
+                    screen: '13.2" LCD 3.4K 144Hz',
+                    ram: '16GB',
+                    storage: '512GB',
+                    battery: 12140,
+                    charging: 67,
+                    cooling: 'Fanless',
+                    cooling_score: 2,
+                    performance_score: 9.5,
+                    display_score: 9,
+                    battery_score: 10,
+                    price_score: 7.5,
+                    details: 'Màn hình 13.2" LCD 3.4K (3392x2400) 144Hz, 900 nits. RAM 16GB LPDDR5X, Bộ nhớ 512GB UFS 4.0. Pin 12140mAh, Sạc 67W. Âm thanh 8 loa. Tương tự OnePlus Pad 2 Pro.'
+                },
+                {
+                    id: 'legion-y700-gen4',
+                    name: 'Lenovo Legion Y700 Gen 4',
+                    chipset: 'Snapdragon 8 Elite',
+                    price: [12.5, 14.6],
+                    screen: '8.8" IPS LCD 2.5K 165Hz',
+                    ram: '16GB',
+                    storage: '1TB',
+                    battery: 7600,
+                    charging: 68,
+                    cooling: 'Buồng hơi VC lớn',
+                    cooling_score: 8,
+                    performance_score: 10,
+                    display_score: 8.5,
+                    battery_score: 6,
+                    price_score: 6.5,
+                    details: 'Màn hình 8.8" IPS LCD 2.5K (3040x1904) 165Hz, 600 nits. RAM 16GB LPDDR5X, Bộ nhớ 1TB UFS 4.1. Pin 7600mAh, Sạc 68W. Tản nhiệt buồng hơi lớn, bypass charging.'
+                },
+                {
+                    id: 'legion-y700-2025',
+                    name: 'Lenovo Legion Y700 2025',
+                    chipset: 'Snapdragon 8 Gen 3',
+                    price: [8.9, 11.8],
+                    screen: '8.8" IPS LCD 2.5K 165Hz',
+                    ram: '16GB',
+                    storage: '512GB',
+                    battery: 6550,
+                    charging: 68,
+                    cooling: 'Buồng hơi VC',
+                    cooling_score: 7,
+                    performance_score: 9,
+                    display_score: 8,
+                    battery_score: 5,
+                    price_score: 9,
+                    details: 'Màn hình 8.8" IPS LCD 2.5K (2560x1600) 165Hz, 500 nits. RAM 16GB LPDDR5X, Bộ nhớ 512GB UFS 4.0. Pin 6550mAh, Sạc 68W. Tản nhiệt buồng hơi.'
+                },
+                {
+                    id: 'xiaomi-pad-7-pro',
+                    name: 'Xiaomi Pad 7 Pro',
+                    chipset: 'Snapdragon 8s Gen 3',
+                    price: [9.7, 13.2],
+                    screen: '11.2" IPS LCD 3.2K 144Hz',
+                    ram: '12GB',
+                    storage: '512GB',
+                    battery: 8850,
+                    charging: 67,
+                    cooling: 'Fanless',
+                    cooling_score: 3,
+                    performance_score: 8.5,
+                    display_score: 8.5,
+                    battery_score: 8,
+                    price_score: 8,
+                    details: 'Màn hình 11.2" IPS LCD 3.2K (3200x2136) 144Hz, 800 nits. RAM 12GB LPDDR5X, Bộ nhớ 512GB UFS 4.0. Pin 8850mAh, Sạc 67W. Tản nhiệt không đề cập rõ.'
+                },
+                {
+                    id: 'zte-nubia-redmagic-pro',
+                    name: 'ZTE Nubia Red Magic Pro',
+                    chipset: 'Snapdragon 8 Gen 3',
+                    price: [14, 20],
+                    screen: '10.9" IPS LCD 2.8K 144Hz',
+                    ram: '24GB',
+                    storage: '1TB',
+                    battery: 10100,
+                    charging: 80,
+                    cooling: 'Quạt turbin tốc độ cao',
+                    cooling_score: 9,
+                    performance_score: 9.5,
+                    display_score: 8,
+                    battery_score: 9,
+                    price_score: 4,
+                    details: 'Màn hình 10.9" IPS LCD 2.8K (2880x1800) 144Hz, 550 nits. RAM 24GB LPDDR5X, Bộ nhớ 1TB UFS 4.0. Pin 10100mAh, Sạc 80W. Tản nhiệt quạt tích hợp.'
+                }
+            ];
+
+            const profiles = [
+                { id: 'hardcore-gamer', name: 'Gaming Chuyên Sâu', recommended: ['redmagic-astra'], title: 'Đề xuất cho Game Thủ Chuyên Sâu: REDMAGIC Astra', text: 'Với chip Snapdragon 8 Elite, màn hình OLED 165Hz siêu sống động và hệ thống tản nhiệt chủ động có quạt, REDMAGIC Astra là cỗ máy chiến game đỉnh cao. Nó đảm bảo hiệu năng ổn định trong thời gian dài, một yếu tố then chốt cho các game thủ hardcore.' },
+                { id: 'balanced-gamer', name: 'Gaming & Đa Nhiệm', recommended: ['legion-y700-gen4'], title: 'Đề xuất cho Người Dùng Cân Bằng: Lenovo Legion Y700 Gen 4', text: 'Sở hữu sức mạnh của Snapdragon 8 Elite trong một thân hình nhỏ gọn 8.8 inch, Y700 Gen 4 là lựa chọn hoàn hảo cho việc chơi game di động. Hệ thống tản nhiệt buồng hơi hiệu quả và màn hình 165Hz mang lại trải nghiệm mượt mà với mức giá rất hợp lý.' },
+                { id: 'productivity-media', name: 'Làm Việc & Giải Trí', recommended: ['oneplus-pad-2-pro', 'oppo-pad-4-pro'], title: 'Đề xuất cho Công Việc & Giải Trí: OnePlus Pad 2 Pro / Oppo Pad 4 Pro', text: 'Bộ đôi này có màn hình 13.2 inch siêu lớn và viên pin dung lượng khủng 12140mAh. Đây là lựa chọn P/P xuất sắc cho những ai cần không gian làm việc rộng rãi, đa nhiệm nhiều cửa sổ và thời lượng pin dài để xem phim, giải trí.' },
+                { id: 'value-flagship', name: 'Hiệu Năng/Giá Tốt Nhất', recommended: ['legion-y700-2025', 'xiaomi-pad-7-pro'], title: 'Đề xuất cho Hiệu Năng/Giá Tốt Nhất: Lenovo Y700 2025 / Xiaomi Pad 7 Pro', text: 'Với chip Snapdragon 8 Gen 3 và 8s Gen 3, cả hai mẫu máy này đều mang lại hiệu năng cực kỳ mạnh mẽ ở một mức giá dễ tiếp cận hơn. Đây là lựa chọn tuyệt vời nếu bạn muốn một chiếc tablet flagship mà không cần chi quá nhiều tiền.' }
+            ];
+            
+            const chipsets = [
+                { id: 's8-elite', name: 'Snapdragon 8 Elite', content: 'Đây là phiên bản cao cấp nhất, được xây dựng trên tiến trình 3nm với CPU Oryon Gen 2 ép xung lên 4.32GHz và GPU Adreno 830 mạnh hơn 40% so với thế hệ trước. Nó được tối ưu đặc biệt cho hiệu năng gaming duy trì ổn định, ít bị giảm hiệu năng khi nóng.' },
+                { id: 's8-gen3', name: 'Snapdragon 8 Gen 3', content: 'Là con chip flagship tiêu chuẩn trên tiến trình 4nm, với xung nhịp CPU 3.3-3.4GHz và GPU Adreno 750. Hiệu năng vẫn cực kỳ mạnh mẽ cho mọi tác vụ, chỉ đứng sau phiên bản Elite một chút về hiệu năng đỉnh và khả năng duy trì trong thời gian dài.' },
+                { id: 's8s-gen3', name: 'Snapdragon 8s Gen 3', content: 'Là phiên bản rút gọn của 8 Gen 3, cũng trên tiến trình 4nm nhưng có xung nhịp CPU thấp hơn (3.0GHz) và GPU Adreno 735. Nó mang lại hiệu năng cận flagship, đủ sức xử lý mượt mà mọi tác vụ nặng và game đồ họa cao với mức giá dễ tiếp cận hơn.' }
+            ];
+
+            const profileButtonsContainer = document.getElementById('profile-buttons');
+            const recommendationTitle = document.getElementById('recommendation-title');
+            const recommendationText = document.getElementById('recommendation-text');
+            const tabletCardsContainer = document.getElementById('tablet-cards-container');
+            const checklistContainer = document.getElementById('tablet-selection-checklist');
+
+            let radarChart, priceChart, batteryChart, chargingChart;
+            let selectedTablets = tabletData.slice(0, 4).map(t => t.id); 
+
+            function renderProfileButtons() {
+                profiles.forEach(profile => {
+                    const button = document.createElement('button');
+                    button.dataset.profileId = profile.id;
+                    button.className = 'profile-btn border-2 border-[#B08968] text-[#B08968] font-semibold py-3 px-2 rounded-lg hover:bg-[#A0937D] hover:text-white transition-all duration-300';
+                    button.textContent = profile.name;
+                    button.addEventListener('click', () => selectProfile(profile.id));
+                    profileButtonsContainer.appendChild(button);
+                });
+            }
+            
+            function selectProfile(profileId) {
+                const profile = profiles.find(p => p.id === profileId);
+                if (!profile) return;
+
+                recommendationTitle.textContent = profile.title;
+                recommendationText.textContent = profile.text;
+                
+                document.querySelectorAll('.profile-btn').forEach(btn => {
+                    btn.classList.toggle('active-profile', btn.dataset.profileId === profileId);
+                });
+
+                document.querySelectorAll('.tablet-card').forEach(card => {
+                    card.classList.remove('ring-4', 'ring-offset-4', 'ring-[#B08968]');
+                    if (profile.recommended.includes(card.dataset.tabletId)) {
+                        card.classList.add('ring-4', 'ring-offset-4', 'ring-[#B08968]');
+                    }
+                });
+            }
+
+            function renderTabletCards() {
+                tabletData.forEach(tablet => {
+                    const card = document.createElement('div');
+                    card.dataset.tabletId = tablet.id;
+                    card.className = 'tablet-card bg-[#EAE0C8] rounded-xl shadow-md p-6 transition-all duration-300 transform hover:scale-105';
+                    card.innerHTML = `
+                        <h3 class="text-2xl font-bold text-[#675D50]">${tablet.name}</h3>
+                        <p class="text-sm font-medium text-[#A0937D] mt-1">${tablet.chipset}</p>
+                        <div class="mt-4 space-y-2 text-[#434242]">
+                            <p><strong>Màn hình:</strong> ${tablet.screen}</p>
+                            <p><strong>Pin:</strong> ${tablet.battery} mAh</p>
+                            <p><strong>Tản nhiệt:</strong> ${tablet.cooling}</p>
+                            <p class="font-bold text-lg text-[#B08968]">Giá: ${tablet.price[0]} - ${tablet.price[1]} tr</p>
+                        </div>
+                        <div class="mt-4">
+                            <button class="expand-btn text-[#7D8F69] font-semibold">Xem thêm chi tiết ▼</button>
+                            <div class="details-content hidden mt-2 text-sm text-[#434242] border-t border-gray-300 pt-2">
+                                ${tablet.details}
+                            </div>
+                        </div>
+                    `;
+                    tabletCardsContainer.appendChild(card);
+                });
+                
+                document.querySelectorAll('.expand-btn').forEach(btn => {
+                    btn.addEventListener('click', (e) => {
+                        const content = e.target.nextElementSibling;
+                        content.classList.toggle('hidden');
+                        e.target.textContent = content.classList.contains('hidden') ? 'Xem thêm chi tiết ▼' : 'Ẩn bớt chi tiết ▲';
+                    });
+                });
+            }
+            
+            function renderChecklist() {
+                tabletData.forEach(tablet => {
+                    const label = document.createElement('label');
+                    label.className = 'flex items-center space-x-2 cursor-pointer bg-white/50 p-2 rounded-md';
+                    label.innerHTML = `
+                        <input type="checkbox" data-tablet-id="${tablet.id}" class="form-checkbox h-5 w-5 rounded text-[#B08968] focus:ring-[#A0937D]" ${selectedTablets.includes(tablet.id) ? 'checked' : ''}>
+                        <span class="text-[#434242] font-medium">${tablet.name}</span>
+                    `;
+                    checklistContainer.appendChild(label);
+                });
+
+                checklistContainer.addEventListener('change', (e) => {
+                    if (e.target.type === 'checkbox') {
+                        const tabletId = e.target.dataset.tabletId;
+                        if (e.target.checked) {
+                            if (!selectedTablets.includes(tabletId)) selectedTablets.push(tabletId);
+                        } else {
+                            selectedTablets = selectedTablets.filter(id => id !== tabletId);
+                        }
+                        updateAllCharts();
+                    }
+                });
+            }
+
+            function createRadarChart() {
+                const ctx = document.getElementById('radarChart').getContext('2d');
+                const data = getChartData();
+                radarChart = new Chart(ctx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['Hiệu năng', 'Màn hình', 'Pin', 'Tản nhiệt', 'P/P (Giá)'],
+                        datasets: data.datasets
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'top' },
+                            tooltip: {
+                                callbacks: {
+                                    label: function(context) {
+                                        return `${context.dataset.label}: ${context.raw.toFixed(1)}`;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            r: {
+                                beginAtZero: true,
+                                max: 10,
+                                pointLabels: { font: { size: 14 } },
+                                grid: { color: 'rgba(125, 143, 105, 0.2)' },
+                                angleLines: { color: 'rgba(125, 143, 105, 0.2)' }
+                            }
+                        }
+                    }
+                });
+            }
+            
+            function createBarChart(chartId, label, dataKey, color) {
+                const ctx = document.getElementById(chartId).getContext('2d');
+                const data = getChartData();
+                const chartConfig = {
+                    type: 'bar',
+                    data: {
+                        labels: data.labels,
+                        datasets: [{
+                            label: label,
+                            data: data.datasets.map(d => tabletData.find(t => t.name === d.label)[dataKey]),
+                            backgroundColor: color,
+                            borderColor: color,
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { display: false } },
+                        scales: {
+                            x: { beginAtZero: true, grid: { color: 'rgba(125, 143, 105, 0.1)' } },
+                            y: { grid: { display: false } }
+                        }
+                    }
+                };
+                if (chartId === 'priceChart') {
+                   chartConfig.data.datasets[0].data = data.datasets.map(d => tabletData.find(t => t.name === d.label).price[0]);
+                }
+                return new Chart(ctx, chartConfig);
+            }
+
+            function getChartData() {
+                const filteredData = tabletData.filter(t => selectedTablets.includes(t.id));
+                const colors = ['#B08968', '#7D8F69', '#A0937D', '#675D50', '#C8B6A6', '#E4D4C8', '#99A98F'];
+                return {
+                    labels: filteredData.map(t => t.name),
+                    datasets: filteredData.map((tablet, index) => ({
+                        label: tablet.name,
+                        data: [tablet.performance_score, tablet.display_score, tablet.battery_score, tablet.cooling_score, tablet.price_score],
+                        backgroundColor: colors[index % colors.length] + '40',
+                        borderColor: colors[index % colors.length],
+                        pointBackgroundColor: colors[index % colors.length],
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: colors[index % colors.length]
+                    }))
+                };
+            }
+
+            function updateAllCharts() {
+                const data = getChartData();
+                
+                radarChart.data.datasets = data.datasets;
+                radarChart.update();
+
+                priceChart.data.labels = data.labels;
+                priceChart.data.datasets[0].data = data.datasets.map(d => tabletData.find(t => t.name === d.label).price[0]);
+                priceChart.update();
+
+                batteryChart.data.labels = data.labels;
+                batteryChart.data.datasets[0].data = data.datasets.map(d => tabletData.find(t => t.name === d.label).battery);
+                batteryChart.update();
+
+                chargingChart.data.labels = data.labels;
+                chargingChart.data.datasets[0].data = data.datasets.map(d => tabletData.find(t => t.name === d.label).charging);
+                chargingChart.update();
+            }
+
+            function renderChipsetTabs() {
+                const tabsContainer = document.getElementById('chipset-tabs');
+                const contentContainer = document.getElementById('chipset-content');
+
+                chipsets.forEach((chipset, index) => {
+                    const tab = document.createElement('a');
+                    tab.href = '#';
+                    tab.dataset.chipsetId = chipset.id;
+                    tab.className = `chipset-tab whitespace-nowrap py-4 px-1 border-b-2 font-medium text-sm ${index === 0 ? 'active-tab' : 'border-transparent text-gray-500 hover:text-gray-700 hover:border-gray-300'}`;
+                    tab.textContent = chipset.name;
+                    tabsContainer.appendChild(tab);
+
+                    const contentDiv = document.createElement('div');
+                    contentDiv.id = `content-${chipset.id}`;
+                    contentDiv.className = `chipset-content-panel ${index !== 0 ? 'hidden' : ''}`;
+                    contentDiv.innerHTML = `<p>${chipset.content}</p>`;
+                    contentContainer.appendChild(contentDiv);
+                });
+
+                tabsContainer.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    if (e.target.classList.contains('chipset-tab')) {
+                        const chipsetId = e.target.dataset.chipsetId;
+                        
+                        document.querySelectorAll('.chipset-tab').forEach(t => t.classList.remove('active-tab'));
+                        e.target.classList.add('active-tab');
+
+                        document.querySelectorAll('.chipset-content-panel').forEach(p => p.classList.add('hidden'));
+                        document.getElementById(`content-${chipsetId}`).classList.remove('hidden');
+                    }
+                });
+            }
+
+            function init() {
+                renderProfileButtons();
+                renderTabletCards();
+                renderChecklist();
+                createRadarChart();
+                priceChart = createBarChart('priceChart', 'Giá khởi điểm (Triệu VND)', 'price', '#B08968');
+                batteryChart = createBarChart('batteryChart', 'Dung lượng pin (mAh)', 'battery', '#7D8F69');
+                chargingChart = createBarChart('chargingChart', 'Tốc độ sạc (W)', 'charging', '#A0937D');
+                renderChipsetTabs();
+                selectProfile('hardcore-gamer');
+            }
+
+            init();
+        });
+    </script>
+</body>
+</html>
